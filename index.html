@@ -3,136 +3,283 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ruang Aman | Layanan Perlindungan Perempuan & Anak</title>
+    <title>Ruang Aman Indonesia | Portal Pengaduan & Pengawalan Terpadu</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     
     <script>
+        // Konfigurasi URL Google Form Eksternal (Opsional: isi jika tim juga ingin menautkan Google Form asli)
+        const EXTERNAL_GFORM_URL = ""; 
+
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
                     },
                     colors: {
-                        lavender: {
-                            50: '#f8f7fc',
-                            100: '#efeefa',
-                            200: '#e1def5',
-                            500: '#8b7ec8',
-                            600: '#7262b8',
-                            700: '#5e4fa0',
-                            900: '#352b5e',
+                        cream: {
+                            50: '#FDFBF7',
+                            100: '#F7F3EB',
+                            200: '#EFE8D8',
                         },
-                        calmteal: {
-                            50: '#f0fdfa',
-                            100: '#ccfbf1',
-                            600: '#0d9488',
-                            700: '#0f766e',
-                            800: '#115e59',
+                        sage: {
+                            50: '#F2F6F3',
+                            100: '#E1ECE4',
+                            200: '#C5D9CB',
+                            500: '#5C836B',
+                            600: '#466954',
+                            700: '#375342',
+                            800: '#2B4134',
+                        },
+                        terracotta: {
+                            50: '#FDF6F3',
+                            100: '#F9E8E0',
+                            500: '#D97757',
+                            600: '#C25E3E',
+                            700: '#A1482D',
+                        },
+                        navy: {
+                            800: '#1E293B',
+                            900: '#0F172A',
                         }
                     }
                 }
             }
         }
     </script>
+    <style>
+        /* Animasi halus untuk modal dan transisi */
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-modal {
+            animation: fadeSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F7F3EB;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C5D9CB;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #5C836B;
+        }
+    </style>
 </head>
-<body class="bg-gradient-to-b from-lavender-100 via-lavender-50 to-calmteal-50 min-h-screen text-slate-800 antialiased selection:bg-lavender-200 selection:text-lavender-900 pb-16">
+<body class="bg-cream-50 text-navy-900 min-h-screen antialiased selection:bg-sage-200 selection:text-sage-800 pb-16">
 
-    <!-- Quick Exit / Panic Button Sticky Header -->
-    <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-white/75 border-b border-lavender-200/60 px-4 py-3">
-        <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 text-xs font-medium text-slate-600">
-                <i data-lucide="shield-check" class="w-4 h-4 text-calmteal-600 shrink-0"></i>
-                <span class="truncate">Koneksi Aman & Privat</span>
+    <!-- 1. STICKY HEADER KEAMANAN: QUICK EXIT -->
+    <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-cream-50/90 border-b border-cream-200 px-4 py-2.5 shadow-xs">
+        <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs font-medium text-sage-800">
+                <span class="relative flex h-2.5 w-2.5">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sage-500 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-sage-600"></span>
+                </span>
+                <span class="truncate">Ruang Aman &bull; Privasi Terjaga</span>
             </div>
             
-            <!-- Tombol Keluar Cepat -->
             <button 
                 onclick="quickExit()" 
-                title="Tekan ESC atau klik untuk keluar cepat ke halaman netral"
-                class="flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-full shadow-sm transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2">
+                title="Tekan tombol ESC atau klik untuk segera keluar ke halaman Google"
+                class="flex items-center gap-1.5 bg-terracotta-600 hover:bg-terracotta-700 active:scale-95 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-full shadow-sm transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-terracotta-500 focus:ring-offset-2">
                 <i data-lucide="log-out" class="w-4 h-4"></i>
-                <span>Keluar Cepat</span>
+                <span>Keluar Cepat (ESC)</span>
             </button>
         </div>
     </header>
 
-    <!-- Main Container -->
-    <main class="max-w-lg mx-auto px-4 pt-6 sm:pt-8">
+    <!-- 2. BANNER DARURAT 24 JAM -->
+    <div class="bg-terracotta-50 border-b border-terracotta-100 px-4 py-2.5">
+        <div class="max-w-xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-1.5 text-terracotta-700 font-semibold text-center sm:text-left">
+                <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-terracotta-600"></i>
+                <span>Dalam ancaman fisik darurat sekarang? Hubungi segera:</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <a href="tel:110" class="inline-flex items-center gap-1 bg-white hover:bg-terracotta-100 text-terracotta-700 font-bold px-2.5 py-1 rounded-full border border-terracotta-200 transition-colors">
+                    <i data-lucide="phone-call" class="w-3 h-3"></i>
+                    <span>Polisi 110</span>
+                </a>
+                <a href="tel:129" class="inline-flex items-center gap-1 bg-terracotta-600 hover:bg-terracotta-700 text-white font-bold px-2.5 py-1 rounded-full transition-colors">
+                    <i data-lucide="phone" class="w-3 h-3"></i>
+                    <span>SAPA 129</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <main class="max-w-xl mx-auto px-4 pt-6 sm:pt-8">
         
-        <!-- Profile / Hero Section -->
-        <section class="text-center mb-7">
-            <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-tr from-lavender-600 to-calmteal-600 p-1 shadow-md">
-                <div class="w-full h-full bg-white rounded-full flex items-center justify-center">
-                    <i data-lucide="heart-handshake" class="w-10 h-10 text-lavender-600"></i>
+        <!-- PROFIL / HERO SECTION -->
+        <section class="text-center mb-6">
+            <div class="w-20 h-20 mx-auto mb-3.5 rounded-3xl bg-gradient-to-br from-sage-600 to-sage-800 p-1 shadow-md">
+                <div class="w-full h-full bg-cream-50 rounded-[20px] flex items-center justify-center">
+                    <i data-lucide="heart-handshake" class="w-10 h-10 text-sage-600"></i>
                 </div>
             </div>
-            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mb-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sage-100 text-sage-800 text-xs font-semibold mb-2">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                Layanan Perlindungan Perempuan & Anak
+            </span>
+            <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-navy-900 tracking-tight">
                 Ruang Aman Indonesia
             </h1>
-            <p class="text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
-                Anda tidak sendirian. Akses langsung layanan pengaduan darurat, perlindungan perempuan & anak, serta bantuan hukum gratis.
+            <p class="text-xs sm:text-sm text-slate-600 max-w-md mx-auto mt-2 leading-relaxed">
+                Anda tidak sendirian. Kami menampung aduan Anda secara rahasia, memberikan pendampingan awal psikologis & hukum, serta meneruskannya secara terkawal ke pihak berwenang.
             </p>
 
-            <!-- Panduan Persiapan Melapor Trigger -->
-            <button 
-                onclick="openModal('guideModal')" 
-                class="mt-4 inline-flex items-center gap-2 bg-white hover:bg-lavender-100/80 text-lavender-700 border border-lavender-200 text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-sm transition-all cursor-pointer">
-                <i data-lucide="book-open" class="w-4 h-4 text-lavender-600"></i>
-                <span>Panduan: Apa yang harus disiapkan saat melapor?</span>
-            </button>
+            <!-- Action Pills: Panduan & Cek Tiket -->
+            <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+                <button 
+                    onclick="openModal('guideModal')" 
+                    class="inline-flex items-center gap-1.5 bg-white hover:bg-sage-50 text-sage-800 border border-sage-200 text-xs font-semibold px-3.5 py-2 rounded-full shadow-2xs transition-all cursor-pointer">
+                    <i data-lucide="book-open" class="w-3.5 h-3.5 text-sage-600"></i>
+                    <span>Panduan Melapor</span>
+                </button>
+                <button 
+                    onclick="openModal('trackModal')" 
+                    class="inline-flex items-center gap-1.5 bg-white hover:bg-cream-100 text-navy-800 border border-cream-200 text-xs font-semibold px-3.5 py-2 rounded-full shadow-2xs transition-all cursor-pointer">
+                    <i data-lucide="search" class="w-3.5 h-3.5 text-terracotta-600"></i>
+                    <span>Cek Status Tiket</span>
+                </button>
+            </div>
         </section>
 
-        <!-- Links Container -->
-        <div class="space-y-4">
+        <!-- 3. TOMBOL UTAMA (SOROTAN HERO CARD): FORMULIR PENGADUAN & PENGAWALAN TIM -->
+        <section class="mb-7">
+            <div class="bg-gradient-to-br from-sage-700 via-sage-600 to-sage-800 rounded-3xl p-5 sm:p-6 text-white shadow-lg border border-sage-500/30 relative overflow-hidden">
+                <!-- Dekorasi Latar -->
+                <div class="absolute -right-8 -top-8 w-36 h-36 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="absolute -left-8 -bottom-8 w-32 h-32 bg-terracotta-500/20 rounded-full blur-xl pointer-events-none"></div>
 
-            <!-- 1. Call Center SAPA 129 (KemenPPPA) -->
-            <article class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-lavender-200/80 hover:border-lavender-400 transition-all">
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <span class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-xs text-cream-50 text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full">
+                            <i data-lucide="sparkles" class="w-3 h-3 text-amber-300"></i>
+                            Pintu Masuk Pengawalan Terpadu
+                        </span>
+                        <span class="text-[11px] text-sage-100 font-medium">Gratis & Rahasia</span>
+                    </div>
+
+                    <h2 class="font-display text-lg sm:text-xl font-bold leading-snug">
+                        Formulir Pengaduan & Pengawalan Tim (Hukum & Psikolog)
+                    </h2>
+                    <p class="text-xs sm:text-sm text-sage-100 mt-1.5 leading-relaxed">
+                        Sampaikan laporan atau kebutuhan pendampingan Anda. Tim kami akan melakukan triase awal dan mendampingi proses pemulihan mental maupun jalur hukum ke pihak terkait.
+                    </p>
+
+                    <div class="mt-4 flex flex-col sm:flex-row gap-2.5">
+                        <button 
+                            onclick="openReportForm()" 
+                            class="flex-1 flex items-center justify-center gap-2 bg-cream-50 hover:bg-white text-sage-800 font-bold text-sm py-3.5 px-5 rounded-2xl shadow-md hover:shadow-lg active:scale-[0.99] transition-all cursor-pointer">
+                            <i data-lucide="file-heart" class="w-5 h-5 text-terracotta-600"></i>
+                            <span>Mulai Isi Formulir Pengaduan</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. VISUALISASI ALUR PENGAWALAN TIM (3 LANGKAH) -->
+        <section class="mb-7 bg-white rounded-3xl p-4 sm:p-5 border border-cream-200 shadow-2xs">
+            <h3 class="font-display text-xs font-bold uppercase tracking-wider text-sage-700 mb-3.5 flex items-center gap-1.5">
+                <i data-lucide="git-merge" class="w-4 h-4 text-sage-600"></i>
+                Alur Penampungan & Pengawalan Tim
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <!-- Langkah 1 -->
+                <div class="bg-cream-50 rounded-2xl p-3.5 border border-cream-200/80">
+                    <div class="flex items-center gap-2 mb-1.5">
+                        <span class="w-6 h-6 rounded-full bg-sage-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+                        <span class="font-bold text-xs text-navy-900">Lapor & Asesmen</span>
+                    </div>
+                    <p class="text-[11px] text-slate-600 leading-relaxed">
+                        Isi formulir singkat tanpa paksaan detail traumatis dan dapatkan nomor tiket.
+                    </p>
+                </div>
+                <!-- Langkah 2 -->
+                <div class="bg-cream-50 rounded-2xl p-3.5 border border-cream-200/80">
+                    <div class="flex items-center gap-2 mb-1.5">
+                        <span class="w-6 h-6 rounded-full bg-terracotta-500 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
+                        <span class="font-bold text-xs text-navy-900">Triase & Kawal</span>
+                    </div>
+                    <p class="text-[11px] text-slate-600 leading-relaxed">
+                        Tim menghubungi via kontak aman untuk konseling psikolog & konsultasi hukum.
+                    </p>
+                </div>
+                <!-- Langkah 3 -->
+                <div class="bg-cream-50 rounded-2xl p-3.5 border border-cream-200/80">
+                    <div class="flex items-center gap-2 mb-1.5">
+                        <span class="w-6 h-6 rounded-full bg-navy-800 text-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
+                        <span class="font-bold text-xs text-navy-900">Rujukan Resmi</span>
+                    </div>
+                    <p class="text-[11px] text-slate-600 leading-relaxed">
+                        Penerusan kasus secara terkawal ke SAPA 129, P2TP2A, LBH, atau Kepolisian.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. DIREKTORI MITRA RUJUKAN & CALL CENTER RESMI -->
+        <section class="space-y-3.5">
+            <div class="flex items-center justify-between px-1">
+                <h3 class="font-display text-sm font-bold text-navy-900 flex items-center gap-2">
+                    <i data-lucide="phone-forwarded" class="w-4 h-4 text-sage-600"></i>
+                    Call Center & Mitra Rujukan Resmi
+                </h3>
+                <span class="text-[11px] text-slate-500">Klik untuk hubungi / salin</span>
+            </div>
+
+            <!-- Card 1: SAPA 129 (KemenPPPA) -->
+            <article class="bg-white rounded-2xl p-4 sm:p-5 shadow-2xs border border-cream-200 hover:border-sage-300 transition-all">
                 <div class="flex items-start gap-3.5">
-                    <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
-                        <i data-lucide="phone-call" class="w-6 h-6"></i>
+                    <div class="w-11 h-11 rounded-2xl bg-terracotta-50 text-terracotta-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="phone-call" class="w-5 h-5"></i>
                     </div>
                     <div class="flex-1 min-w-0">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="inline-block text-[11px] font-semibold uppercase tracking-wider text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md">
-                                Darurat 24 Jam
-                            </span>
-                        </div>
-                        <h2 class="text-base sm:text-lg font-bold text-slate-900 mt-1">
+                        <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-terracotta-700 bg-terracotta-50 px-2 py-0.5 rounded-md">
+                            Hotline Nasional 24 Jam
+                        </span>
+                        <h4 class="font-display text-base font-bold text-navy-900 mt-1">
                             SAPA 129 (KemenPPPA)
-                        </h2>
-                        <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-                            Sahabat Perempuan dan Anak. Layanan pengaduan & penjangkauan korban kekerasan.
+                        </h4>
+                        <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                            Sahabat Perempuan dan Anak. Pengaduan darurat, penjangkauan korban, dan rujukan layanan.
                         </p>
-
-                        <!-- Action Buttons -->
-                        <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <!-- Telepon 129 -->
-                            <div class="flex items-center bg-lavender-50 rounded-xl border border-lavender-200 overflow-hidden">
-                                <a href="tel:129" class="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 text-xs sm:text-sm font-semibold text-lavender-900 hover:bg-lavender-100 transition-colors">
-                                    <i data-lucide="phone" class="w-4 h-4 text-lavender-600"></i>
+                        <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div class="flex items-center bg-cream-50 rounded-xl border border-cream-200 overflow-hidden">
+                                <a href="tel:129" class="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-semibold text-navy-900 hover:bg-cream-100 transition-colors">
+                                    <i data-lucide="phone" class="w-3.5 h-3.5 text-terracotta-600"></i>
                                     <span>Telp 129</span>
                                 </a>
-                                <button onclick="copyText('129', 'Nomor Call Center 129')" title="Salin Nomor 129" class="p-2.5 text-slate-500 hover:text-lavender-700 hover:bg-lavender-100 border-l border-lavender-200 transition-colors cursor-pointer">
-                                    <i data-lucide="copy" class="w-4 h-4"></i>
+                                <button onclick="copyText('129', 'Call Center SAPA 129')" title="Salin Nomor 129" class="p-2.5 text-slate-500 hover:text-navy-900 hover:bg-cream-100 border-l border-cream-200 transition-colors cursor-pointer">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                                 </button>
                             </div>
-
-                            <!-- WhatsApp SAPA -->
-                            <div class="flex items-center bg-calmteal-50 rounded-xl border border-calmteal-100 overflow-hidden">
-                                <a href="https://wa.me/628111129129" target="_blank" rel="noopener noreferrer" class="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 text-xs sm:text-sm font-semibold text-calmteal-800 hover:bg-calmteal-100/70 transition-colors">
-                                    <i data-lucide="message-circle" class="w-4 h-4 text-calmteal-600"></i>
-                                    <span>WA Pengaduan</span>
+                            <div class="flex items-center bg-sage-50 rounded-xl border border-sage-200 overflow-hidden">
+                                <a href="https://wa.me/628111129129" target="_blank" rel="noopener noreferrer" class="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-semibold text-sage-800 hover:bg-sage-100 transition-colors">
+                                    <i data-lucide="message-circle" class="w-3.5 h-3.5 text-sage-600"></i>
+                                    <span>WA SAPA 129</span>
                                 </a>
-                                <button onclick="copyText('08111129129', 'Nomor WhatsApp SAPA 129')" title="Salin Nomor WhatsApp" class="p-2.5 text-slate-500 hover:text-calmteal-700 hover:bg-calmteal-100/70 border-l border-calmteal-100 transition-colors cursor-pointer">
-                                    <i data-lucide="copy" class="w-4 h-4"></i>
+                                <button onclick="copyText('08111129129', 'WhatsApp SAPA 129')" title="Salin Nomor WA" class="p-2.5 text-slate-500 hover:text-sage-800 hover:bg-sage-100 border-l border-sage-200 transition-colors cursor-pointer">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                                 </button>
                             </div>
                         </div>
@@ -140,63 +287,58 @@
                 </div>
             </article>
 
-            <!-- 2. Lapor Kekerasan Seksual & Kepolisian 110 -->
-            <article class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-lavender-200/80 hover:border-lavender-400 transition-all">
+            <!-- Card 2: Polisi 110 & Lapor Kekerasan Seksual -->
+            <article class="bg-white rounded-2xl p-4 sm:p-5 shadow-2xs border border-cream-200 hover:border-sage-300 transition-all">
                 <div class="flex items-start gap-3.5">
-                    <div class="w-11 h-11 rounded-xl bg-lavender-100 text-lavender-700 flex items-center justify-center shrink-0 mt-0.5">
-                        <i data-lucide="shield-alert" class="w-6 h-6"></i>
+                    <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="siren" class="w-5 h-5"></i>
                     </div>
                     <div class="flex-1 min-w-0">
-                        <h2 class="text-base sm:text-lg font-bold text-slate-900">
-                            Lapor Kekerasan Seksual & Darurat Polisi
-                        </h2>
-                        <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-                            Pelaporan segera ke Unit PPA Kepolisian atau kanal pengaduan kekerasan seksual daring.
+                        <h4 class="font-display text-base font-bold text-navy-900">
+                            Polri 110 & Unit PPA Kepolisian
+                        </h4>
+                        <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                            Penanganan darurat kepolisian 24 jam dan pelaporan tindak pidana kekerasan seksual.
                         </p>
-
-                        <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <!-- Polisi 110 -->
-                            <div class="flex items-center bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
-                                <a href="tel:110" class="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 text-xs sm:text-sm font-semibold text-slate-800 hover:bg-slate-100 transition-colors">
-                                    <i data-lucide="siren" class="w-4 h-4 text-rose-600"></i>
-                                    <span>Polisi 110</span>
+                        <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div class="flex items-center bg-cream-50 rounded-xl border border-cream-200 overflow-hidden">
+                                <a href="tel:110" class="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-semibold text-navy-900 hover:bg-cream-100 transition-colors">
+                                    <i data-lucide="phone" class="w-3.5 h-3.5 text-rose-600"></i>
+                                    <span>Darurat 110</span>
                                 </a>
-                                <button onclick="copyText('110', 'Nomor Darurat Polisi 110')" title="Salin Nomor 110" class="p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 border-l border-slate-200 transition-colors cursor-pointer">
-                                    <i data-lucide="copy" class="w-4 h-4"></i>
+                                <button onclick="copyText('110', 'Call Center Polri 110')" title="Salin Nomor 110" class="p-2.5 text-slate-500 hover:text-navy-900 hover:bg-cream-100 border-l border-cream-200 transition-colors cursor-pointer">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                                 </button>
                             </div>
-
-                            <!-- Lapor.go.id / KemenPPPA -->
-                            <a href="https://www.lapor.go.id/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-lavender-600 hover:bg-lavender-700 text-white text-xs sm:text-sm font-semibold transition-colors">
-                                <span>Lapor Online</span>
-                                <i data-lucide="external-link" class="w-4 h-4"></i>
+                            <a href="https://www.lapor.go.id/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-semibold transition-colors">
+                                <span>Portal LAPOR!</span>
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                             </a>
                         </div>
                     </div>
                 </div>
             </article>
 
-            <!-- 3. Komnas Perempuan -->
-            <article class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-lavender-200/80 hover:border-lavender-400 transition-all">
+            <!-- Card 3: Komnas Perempuan -->
+            <article class="bg-white rounded-2xl p-4 sm:p-5 shadow-2xs border border-cream-200 hover:border-sage-300 transition-all">
                 <div class="flex items-start gap-3.5">
-                    <div class="w-11 h-11 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center shrink-0 mt-0.5">
-                        <i data-lucide="users" class="w-6 h-6"></i>
+                    <div class="w-11 h-11 rounded-2xl bg-sage-100 text-sage-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="users" class="w-5 h-5"></i>
                     </div>
                     <div class="flex-1 min-w-0">
-                        <h2 class="text-base sm:text-lg font-bold text-slate-900">
+                        <h4 class="font-display text-base font-bold text-navy-900">
                             Komnas Perempuan
-                        </h2>
-                        <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-                            Layanan pengaduan dan rujukan pemulihan bagi perempuan korban kekerasan berbasis gender.
+                        </h4>
+                        <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                            Pengaduan nasional dan rujukan pemulihan perempuan korban kekerasan berbasis gender.
                         </p>
-
-                        <div class="mt-3.5 flex flex-wrap items-center gap-2">
-                            <a href="https://komnasperempuan.go.id/pengaduan" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[140px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm font-semibold transition-colors">
-                                <span>Formulir Pengaduan</span>
-                                <i data-lucide="external-link" class="w-4 h-4"></i>
+                        <div class="mt-3 flex flex-wrap items-center gap-2">
+                            <a href="https://komnasperempuan.go.id/pengaduan" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[140px] flex items-center justify-center gap-1.5 py-2.5 px-3.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold transition-colors">
+                                <span>Formulir Komnas Perempuan</span>
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                             </a>
-                            <button onclick="copyText('pengaduan@komnasperempuan.go.id', 'Email Komnas Perempuan')" class="flex items-center justify-center gap-1.5 py-2.5 px-3.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 text-xs sm:text-sm font-medium transition-colors cursor-pointer">
-                                <i data-lucide="mail" class="w-4 h-4"></i>
+                            <button onclick="copyText('pengaduan@komnasperempuan.go.id', 'Email Komnas Perempuan')" class="flex items-center justify-center gap-1.5 py-2.5 px-3.5 rounded-xl bg-cream-50 hover:bg-cream-100 text-navy-800 border border-cream-200 text-xs font-semibold transition-colors cursor-pointer">
+                                <i data-lucide="mail" class="w-3.5 h-3.5 text-sage-600"></i>
                                 <span>Salin Email</span>
                             </button>
                         </div>
@@ -204,33 +346,31 @@
                 </div>
             </article>
 
-            <!-- 4. Komisi Perlindungan Anak Indonesia (KPAI) -->
-            <article class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-lavender-200/80 hover:border-lavender-400 transition-all">
+            <!-- Card 4: Komisi Perlindungan Anak Indonesia (KPAI) -->
+            <article class="bg-white rounded-2xl p-4 sm:p-5 shadow-2xs border border-cream-200 hover:border-sage-300 transition-all">
                 <div class="flex items-start gap-3.5">
-                    <div class="w-11 h-11 rounded-xl bg-calmteal-50 text-calmteal-700 flex items-center justify-center shrink-0 mt-0.5">
-                        <i data-lucide="baby" class="w-6 h-6"></i>
+                    <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="baby" class="w-5 h-5"></i>
                     </div>
                     <div class="flex-1 min-w-0">
-                        <h2 class="text-base sm:text-lg font-bold text-slate-900">
+                        <h4 class="font-display text-base font-bold text-navy-900">
                             Komisi Perlindungan Anak (KPAI)
-                        </h2>
-                        <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-                            Pengaduan pelanggaran hak anak, kekerasan fisik/psikis, perundungan, dan eksploitasi anak.
+                        </h4>
+                        <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                            Pengaduan pelanggaran hak anak, kekerasan fisik/psikis, eksploitasi, dan perundungan.
                         </p>
-
-                        <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <a href="https://www.kpai.go.id/pengaduan" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-calmteal-600 hover:bg-calmteal-700 text-white text-xs sm:text-sm font-semibold transition-colors">
+                        <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <a href="https://www.kpai.go.id/pengaduan" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold transition-colors">
                                 <span>Pengaduan KPAI</span>
-                                <i data-lucide="external-link" class="w-4 h-4"></i>
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                             </a>
-
-                            <div class="flex items-center bg-calmteal-50 rounded-xl border border-calmteal-100 overflow-hidden">
-                                <a href="https://wa.me/628111772273" target="_blank" rel="noopener noreferrer" class="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 text-xs sm:text-sm font-semibold text-calmteal-800 hover:bg-calmteal-100/70 transition-colors">
-                                    <i data-lucide="message-square" class="w-4 h-4 text-calmteal-600"></i>
+                            <div class="flex items-center bg-sage-50 rounded-xl border border-sage-200 overflow-hidden">
+                                <a href="https://wa.me/628111772273" target="_blank" rel="noopener noreferrer" class="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-semibold text-sage-800 hover:bg-sage-100 transition-colors">
+                                    <i data-lucide="message-square" class="w-3.5 h-3.5 text-sage-600"></i>
                                     <span>WA KPAI</span>
                                 </a>
-                                <button onclick="copyText('08111772273', 'Nomor WhatsApp KPAI')" title="Salin Nomor WA KPAI" class="p-2.5 text-slate-500 hover:text-calmteal-700 hover:bg-calmteal-100/70 border-l border-calmteal-100 transition-colors cursor-pointer">
-                                    <i data-lucide="copy" class="w-4 h-4"></i>
+                                <button onclick="copyText('08111772273', 'WhatsApp KPAI')" title="Salin Nomor WA KPAI" class="p-2.5 text-slate-500 hover:text-sage-800 hover:bg-sage-100 border-l border-sage-200 transition-colors cursor-pointer">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                                 </button>
                             </div>
                         </div>
@@ -238,153 +378,903 @@
                 </div>
             </article>
 
-            <!-- 5. Bantuan Hukum Gratis -->
-            <article class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-lavender-200/80 hover:border-lavender-400 transition-all">
+            <!-- Card 5: Bantuan Hukum Gratis (LBH APIK, YLBHI, Kemenkumham) -->
+            <article class="bg-white rounded-2xl p-4 sm:p-5 shadow-2xs border border-cream-200 hover:border-sage-300 transition-all">
                 <div class="flex items-start gap-3.5">
-                    <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0 mt-0.5">
-                        <i data-lucide="scale" class="w-6 h-6"></i>
+                    <div class="w-11 h-11 rounded-2xl bg-slate-100 text-navy-800 flex items-center justify-center shrink-0">
+                        <i data-lucide="scale" class="w-5 h-5"></i>
                     </div>
                     <div class="flex-1 min-w-0">
-                        <h2 class="text-base sm:text-lg font-bold text-slate-900">
-                            Bantuan Hukum Gratis (Pro Bono)
-                        </h2>
-                        <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-                            Pendampingan hukum gratis bagi perempuan dan masyarakat kurang mampu.
+                        <h4 class="font-display text-base font-bold text-navy-900">
+                            Jaringan Bantuan Hukum Gratis (Pro Bono)
+                        </h4>
+                        <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                            Pendampingan advokat & konsultasi hukum gratis bagi perempuan, anak, dan masyarakat rentan.
                         </p>
-
-                        <div class="mt-3.5 space-y-2">
-                            <!-- LBH APIK -->
-                            <a href="https://lbhapik.org/" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-between py-2.5 px-3.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200/80 text-xs sm:text-sm font-semibold transition-colors">
+                        <div class="mt-3 space-y-2">
+                            <a href="https://lbhapik.org/" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-between py-2.5 px-3.5 rounded-xl bg-cream-50 hover:bg-cream-100 text-navy-900 border border-cream-200 text-xs font-semibold transition-colors">
                                 <span class="flex items-center gap-2">
-                                    <i data-lucide="gavel" class="w-4 h-4 text-indigo-600"></i>
+                                    <i data-lucide="gavel" class="w-3.5 h-3.5 text-terracotta-600"></i>
                                     <span>LBH APIK (Asosiasi Perempuan Indonesia untuk Keadilan)</span>
                                 </span>
-                                <i data-lucide="chevron-right" class="w-4 h-4 text-indigo-500 shrink-0"></i>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
                             </a>
-
-                            <!-- YLBHI & BPHN -->
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                <a href="https://ylbhi.or.id/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between py-2.5 px-3.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs sm:text-sm font-medium transition-colors">
+                                <a href="https://ylbhi.or.id/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between py-2.5 px-3.5 rounded-xl bg-cream-50 hover:bg-cream-100 text-navy-800 border border-cream-200 text-xs font-medium transition-colors">
                                     <span>YLBHI (18 Kantor Daerah)</span>
-                                    <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-500"></i>
+                                    <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-400"></i>
                                 </a>
-                                <a href="https://bphn.go.id/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between py-2.5 px-3.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs sm:text-sm font-medium transition-colors">
+                                <a href="https://bphn.go.id/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between py-2.5 px-3.5 rounded-xl bg-cream-50 hover:bg-cream-100 text-navy-800 border border-cream-200 text-xs font-medium transition-colors">
                                     <span>BPHN Kemenkumham</span>
-                                    <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-500"></i>
+                                    <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-400"></i>
                                 </a>
                             </div>
                         </div>
                     </div>
                 </div>
             </article>
+        </section>
 
-        </div>
-
-        <!-- Security Tip Footer -->
-        <footer class="mt-8 text-center bg-white/60 backdrop-blur-sm rounded-2xl p-4 border border-lavender-200/60">
+        <!-- FOOTER & AKSES DASHBOARD TRIASE TIM -->
+        <footer class="mt-8 bg-white rounded-3xl p-5 border border-cream-200 text-center space-y-3">
             <p class="text-xs text-slate-600 leading-relaxed">
-                <strong>Tips Keamanan Digital:</strong> Jika menggunakan perangkat bersama, hapus riwayat penelusuran (<em>browser history</em>) setelah mengakses halaman ini, atau gunakan tombol <strong>Keluar Cepat</strong> di pojok kanan atas (atau tekan tombol <strong>ESC</strong> pada keyboard).
+                <strong>Catatan Keamanan Digital:</strong> Jika menggunakan perangkat bersama, hapus riwayat browser Anda atau klik tombol <strong>Keluar Cepat</strong> (atau tekan <strong>ESC</strong>) kapan saja.
             </p>
+            <div class="pt-3 border-t border-cream-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+                <span>&copy; 2026 Ruang Aman Indonesia</span>
+                <button 
+                    onclick="openDashboardAccess()" 
+                    class="inline-flex items-center gap-1.5 text-sage-700 hover:text-sage-900 font-semibold bg-sage-50 hover:bg-sage-100 px-3 py-1.5 rounded-full transition-colors cursor-pointer">
+                    <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
+                    <span>Dashboard Triase Tim</span>
+                </button>
+            </div>
         </footer>
-
     </main>
 
-    <!-- Modal Panduan: Apa yang Harus Disiapkan Saat Melapor -->
-    <div id="guideModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm transition-opacity">
-        <div class="bg-white rounded-3xl max-w-md w-full max-h-[85vh] overflow-y-auto p-6 shadow-xl border border-lavender-100 relative animate-[fadeIn_0.2s_ease-out]">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3.5 mb-4">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-full bg-lavender-100 text-lavender-700 flex items-center justify-center">
-                        <i data-lucide="clipboard-check" class="w-5 h-5"></i>
-                    </div>
-                    <h3 class="text-base sm:text-lg font-bold text-slate-900">
-                        Persiapan Sebelum Melapor
-                    </h3>
+    <!-- =====================================================================
+         MODAL 1: FORMULIR PENGADUAN & ASESMEN AWAL (4 BAGIAN TRAUMA-INFORMED)
+    ====================================================================== -->
+    <div id="reportModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-navy-900/60 backdrop-blur-xs overflow-y-auto">
+        <div class="bg-cream-50 rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl border border-cream-200 animate-modal overflow-hidden">
+            
+            <!-- Modal Header -->
+            <div class="bg-white px-5 py-4 border-b border-cream-200 flex items-center justify-between shrink-0">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-sage-600">Formulir Terpadu &bull; Rahasia</span>
+                    <h3 class="font-display text-base sm:text-lg font-bold text-navy-900">Pengaduan & Pengawalan Tim</h3>
                 </div>
-                <button onclick="closeModal('guideModal')" class="p-2 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+                <button onclick="closeModal('reportModal')" class="p-2 rounded-full text-slate-400 hover:text-navy-900 hover:bg-cream-100 transition-colors cursor-pointer">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <div class="space-y-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
-                <p class="bg-calmteal-50 text-calmteal-800 p-3 rounded-xl border border-calmteal-100 font-medium">
-                    Tarik napas perlahan. Anda tidak harus menyiapkan semuanya sekaligus untuk mulai meminta bantuan.
-                </p>
+            <!-- Stepper Progress Bar -->
+            <div id="formStepper" class="bg-white px-5 py-3 border-b border-cream-200 shrink-0">
+                <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1.5">
+                    <span id="stepLabel">Bagian 1 dari 4: Persetujuan & Keamanan</span>
+                    <span id="stepPercent" class="text-sage-700">25%</span>
+                </div>
+                <div class="w-full h-2 bg-cream-200 rounded-full overflow-hidden">
+                    <div id="stepBar" class="h-full bg-sage-600 rounded-full transition-all duration-300" style="width: 25%"></div>
+                </div>
+            </div>
 
-                <div class="space-y-3">
-                    <div class="flex items-start gap-3">
-                        <span class="w-6 h-6 rounded-full bg-lavender-100 text-lavender-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <!-- Modal Body (Scrollable Form) -->
+            <div class="p-5 overflow-y-auto flex-1">
+                <form id="integratedReportForm" onsubmit="submitReportForm(event)">
+                    
+                    <!-- BAGIAN 1: PERSETUJUAN & KEAMANAN (INFORMED CONSENT) -->
+                    <div id="step1" class="space-y-4">
+                        <div class="bg-terracotta-50 border border-terracotta-200 rounded-2xl p-3.5 text-xs text-terracotta-800 flex items-start gap-2.5">
+                            <i data-lucide="alert-triangle" class="w-4 h-4 text-terracotta-600 shrink-0 mt-0.5"></i>
+                            <div>
+                                <strong>Peringatan Kondisi Darurat:</strong> Jika saat ini Anda sedang terancam secara fisik oleh pelaku, segera tekan <strong>Keluar Cepat</strong> atau hubungi <strong>Polisi 110 / SAPA 129</strong>.
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-4 border border-cream-200 space-y-2.5 text-xs text-slate-600 leading-relaxed">
+                            <h4 class="font-display font-bold text-sm text-navy-900 flex items-center gap-1.5">
+                                <i data-lucide="lock" class="w-4 h-4 text-sage-600"></i>
+                                Jaminan Kerahasiaan & Informed Consent
+                            </h4>
+                            <p>
+                                Seluruh informasi yang Anda sampaikan dijaga kerahasiaannya dan hanya diakses oleh tim triase terbatas untuk keperluan:
+                            </p>
+                            <ul class="list-disc pl-4 space-y-1">
+                                <li>Asesmen kebutuhan dukungan psikologis (konseling psikolog).</li>
+                                <li>Pendampingan konsultasi hukum (advokat / LBH mitra).</li>
+                                <li>Penerusan laporan secara terkawal ke instansi resmi (SAPA 129, P2TP2A, atau Kepolisian) atas persetujuan Anda.</li>
+                            </ul>
+                        </div>
+
+                        <label class="flex items-start gap-3 p-3.5 rounded-2xl bg-sage-50 border border-sage-200 cursor-pointer">
+                            <input type="checkbox" id="consentCheck" required class="mt-0.5 w-4 h-4 accent-sage-600 rounded">
+                            <span class="text-xs font-medium text-sage-900 leading-relaxed">
+                                Saya memahami penjelasan di atas dan menyetujui data ini diproses oleh tim Ruang Aman untuk keperluan asesmen dan pengawalan pendampingan.
+                            </span>
+                        </label>
+                    </div>
+
+                    <!-- BAGIAN 2: IDENTITAS & KONTAK AMAN -->
+                    <div id="step2" class="hidden space-y-4">
                         <div>
-                            <h4 class="font-semibold text-slate-900">Pastikan Keselamatan Fisik</h4>
-                            <p class="mt-0.5">Berada di tempat yang aman dan jauh dari pelaku sebelum melakukan panggilan telepon.</p>
+                            <label class="block text-xs font-bold text-navy-900 mb-1">Nama Lengkap atau Inisial / Samaran <span class="text-terracotta-600">*</span></label>
+                            <input type="text" id="reporterName" placeholder="Contoh: Rina / R.A. (Boleh menggunakan inisial)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cream-200 text-sm focus:outline-none focus:border-sage-600">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-navy-900 mb-1">Status Pelapor <span class="text-terracotta-600">*</span></label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="reporterRole" value="Korban Langsung" checked class="peer sr-only">
+                                    <div class="text-center py-2.5 px-2 rounded-xl bg-white border border-cream-200 text-xs font-semibold text-slate-600 peer-checked:bg-sage-600 peer-checked:text-white peer-checked:border-sage-600 transition-all">
+                                        Korban Langsung
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="reporterRole" value="Saksi" class="peer sr-only">
+                                    <div class="text-center py-2.5 px-2 rounded-xl bg-white border border-cream-200 text-xs font-semibold text-slate-600 peer-checked:bg-sage-600 peer-checked:text-white peer-checked:border-sage-600 transition-all">
+                                        Saksi
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="reporterRole" value="Keluarga/Pendamping" class="peer sr-only">
+                                    <div class="text-center py-2.5 px-2 rounded-xl bg-white border border-cream-200 text-xs font-semibold text-slate-600 peer-checked:bg-sage-600 peer-checked:text-white peer-checked:border-sage-600 transition-all">
+                                        Keluarga / Wali
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-navy-900 mb-1">Kontak Aman (WhatsApp / Telepon / Email) <span class="text-terracotta-600">*</span></label>
+                            <input type="text" id="safeContact" placeholder="Contoh: 0812xxxx atau emailaman@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cream-200 text-sm focus:outline-none focus:border-sage-600">
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-navy-900 mb-1">Waktu Aman Dihubungi</label>
+                                <select id="safeTime" class="w-full px-3 py-2.5 rounded-xl bg-white border border-cream-200 text-xs font-medium focus:outline-none focus:border-sage-600">
+                                    <option value="Kapan saja (08.00 - 21.00)">Kapan saja (08.00 - 21.00)</option>
+                                    <option value="Pagi hari (08.00 - 12.00)">Pagi hari (08.00 - 12.00)</option>
+                                    <option value="Siang - Sore (12.00 - 17.00)">Siang - Sore (12.00 - 17.00)</option>
+                                    <option value="Malam hari (18.00 - 21.00)">Malam hari (18.00 - 21.00)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-navy-900 mb-1">Preferensi Komunikasi</label>
+                                <select id="commPref" class="w-full px-3 py-2.5 rounded-xl bg-white border border-cream-200 text-xs font-medium focus:outline-none focus:border-sage-600">
+                                    <option value="Chat WhatsApp saja">Chat WhatsApp saja (Lebih aman)</option>
+                                    <option value="Telepon WhatsApp / Seluler">Telepon WhatsApp / Seluler</option>
+                                    <option value="Email saja">Email saja</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="flex items-start gap-3">
-                        <span class="w-6 h-6 rounded-full bg-lavender-100 text-lavender-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                    <!-- BAGIAN 3: PEMETAAN KEBUTUHAN PENGAWALAN (TRIASE) -->
+                    <div id="step3" class="hidden space-y-4">
                         <div>
-                            <h4 class="font-semibold text-slate-900">Simpan Bukti yang Ada</h4>
-                            <p class="mt-0.5">Jangan hapus pesan (chat), tangkapan layar (screenshot), rekaman suara, foto luka, atau pakaian saat kejadian (simpan dalam kantong kertas bersih jika memungkinkan).</p>
+                            <label class="block text-xs font-bold text-navy-900 mb-1">Kategori Kasus <span class="text-terracotta-600">*</span></label>
+                            <select id="caseCategory" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cream-200 text-xs sm:text-sm font-medium focus:outline-none focus:border-sage-600">
+                                <option value="Kekerasan Seksual">Kekerasan Seksual (Pelecehan / Pemaksaan / Kekerasan Berbasis Gender Online)</option>
+                                <option value="KDRT / Kekerasan Fisik">KDRT / Kekerasan Fisik & Psikis dalam Relasi</option>
+                                <option value="Kekerasan terhadap Anak">Kekerasan terhadap Anak / Eksploitasi Anak</option>
+                                <option value="Perundungan (Bullying)">Perundungan (Bullying) di Sekolah / Kampus / Lingkungan</option>
+                                <option value="Lainnya">Lainnya</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-navy-900 mb-1.5">Kondisi Keamanan Saat Ini</label>
+                            <div class="space-y-2">
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-cream-200 cursor-pointer">
+                                    <input type="radio" name="safetyStatus" value="Aman (Jauh dari pelaku)" checked class="accent-sage-600">
+                                    <span class="text-xs font-medium text-navy-900">Saya berada di tempat aman dan terpisah dari pelaku</span>
+                                </label>
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-terracotta-50/70 border border-terracotta-200 cursor-pointer">
+                                    <input type="radio" name="safetyStatus" value="Butuh tempat aman segera" class="accent-terracotta-600">
+                                    <span class="text-xs font-medium text-terracotta-900">Masih satu lingkungan dengan pelaku / butuh rujukan rumah aman segera</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-navy-900 mb-1.5">Bentuk Pengawalan yang Dibutuhkan (Bisa pilih lebih dari satu)</label>
+                            <div class="space-y-2">
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-cream-200 cursor-pointer hover:bg-sage-50/50">
+                                    <input type="checkbox" name="supportNeeded" value="Pendampingan Psikolog / Pemulihan Mental" checked class="w-4 h-4 accent-sage-600 rounded">
+                                    <span class="text-xs font-medium text-navy-900">Pendampingan Psikolog & Pemulihan Mental</span>
+                                </label>
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-cream-200 cursor-pointer hover:bg-sage-50/50">
+                                    <input type="checkbox" name="supportNeeded" value="Konsultasi & Pendampingan Hukum (LBH/Advokat)" class="w-4 h-4 accent-sage-600 rounded">
+                                    <span class="text-xs font-medium text-navy-900">Konsultasi & Pendampingan Hukum (Advokat / LBH)</span>
+                                </label>
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-cream-200 cursor-pointer hover:bg-sage-50/50">
+                                    <input type="checkbox" name="supportNeeded" value="Rujukan Medis / Pendampingan Visum" class="w-4 h-4 accent-sage-600 rounded">
+                                    <span class="text-xs font-medium text-navy-900">Rujukan Medis / Pendampingan Visum</span>
+                                </label>
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-cream-200 cursor-pointer hover:bg-sage-50/50">
+                                    <input type="checkbox" name="supportNeeded" value="Penerusan Terkawal ke Instansi Resmi (SAPA 129/Kepolisian/P2TP2A)" class="w-4 h-4 accent-sage-600 rounded">
+                                    <span class="text-xs font-medium text-navy-900">Penerusan Terkawal ke Instansi Resmi (SAPA 129 / Kepolisian / P2TP2A)</span>
+                                </label>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="flex items-start gap-3">
-                        <span class="w-6 h-6 rounded-full bg-lavender-100 text-lavender-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                    <!-- BAGIAN 4: RINGKASAN SINGKAT KEJADIAN (OPSIONAL & TRAUMA-INFORMED) -->
+                    <div id="step4" class="hidden space-y-4">
+                        <div class="bg-sage-50 border border-sage-200 rounded-2xl p-3.5 text-xs text-sage-900 leading-relaxed">
+                            <strong>Anda tidak perlu menceritakan detail yang memicu trauma.</strong> Cukup tuliskan gambaran singkat kondisi atau lokasi (kota/kabupaten) agar tim kami dapat menyiapkan pendamping yang tepat.
+                        </div>
+
                         <div>
-                            <h4 class="font-semibold text-slate-900">Catat Kronologi Singkat</h4>
-                            <p class="mt-0.5">Catat perkiraan tanggal, waktu, lokasi kejadian, dan identitas/ciri pelaku selagi masih diingat.</p>
+                            <label class="block text-xs font-bold text-navy-900 mb-1">Domisili (Kota / Kabupaten) <span class="text-terracotta-600">*</span></label>
+                            <input type="text" id="cityLocation" placeholder="Contoh: Surabaya / Jakarta Selatan" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cream-200 text-sm focus:outline-none focus:border-sage-600">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-navy-900 mb-1">Ringkasan Singkat Kondisi / Kebutuhan (Opsional)</label>
+                            <textarea id="briefSummary" rows="4" placeholder="Tuliskan secara singkat apa yang sedang Anda hadapi atau dukungan awal yang paling Anda harapkan..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cream-200 text-xs sm:text-sm focus:outline-none focus:border-sage-600"></textarea>
                         </div>
                     </div>
 
-                    <div class="flex items-start gap-3">
-                        <span class="w-6 h-6 rounded-full bg-lavender-100 text-lavender-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
-                        <div>
-                            <h4 class="font-semibold text-slate-900">Akses Layanan Medis / Visum</h4>
-                            <p class="mt-0.5">Jika mengalami kekerasan fisik atau seksual, segera periksakan diri ke Puskesmas atau RS terdekat (petugas SAPA 129 dapat membantu mendampingi proses visum).</p>
+                </form>
+
+                <!-- TAMPILAN SUKSES & NOMOR TIKET OTOMATIS -->
+                <div id="reportSuccessView" class="hidden text-center py-4 space-y-4">
+                    <div class="w-16 h-16 mx-auto rounded-full bg-sage-100 text-sage-700 flex items-center justify-center">
+                        <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-display text-lg font-bold text-navy-900">Pengaduan Berhasil Ditampung</h4>
+                        <p class="text-xs text-slate-600 mt-1 max-w-sm mx-auto leading-relaxed">
+                            Terima kasih telah berani melangkah. Tim triase kami akan segera menghubungi Anda melalui kontak aman yang telah dicantumkan.
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-sage-200 max-w-xs mx-auto">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Nomor Tiket Pengawalan Anda</span>
+                        <div class="mt-1 flex items-center justify-center gap-2">
+                            <span id="generatedTicketId" class="font-display text-xl font-extrabold text-sage-700 tracking-wide">RA-2026-000</span>
+                            <button onclick="copyGeneratedTicket()" title="Salin Nomor Tiket" class="p-1.5 rounded-lg bg-sage-50 hover:bg-sage-100 text-sage-700 cursor-pointer">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                            </button>
                         </div>
+                        <p class="text-[11px] text-slate-500 mt-1.5">Simpan kode ini untuk memantau progres pendampingan Anda.</p>
+                    </div>
+
+                    <div class="pt-2 flex flex-col sm:flex-row gap-2 justify-center">
+                        <button onclick="closeModal('reportModal')" class="px-5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-bold cursor-pointer">
+                            Kembali ke Beranda
+                        </button>
+                        <button onclick="switchToDashboardFromSuccess()" class="px-5 py-2.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-navy-800 text-xs font-semibold cursor-pointer">
+                            Lihat di Dashboard Tim
+                        </button>
                     </div>
                 </div>
             </div>
 
-            <div class="mt-6 pt-3 border-t border-slate-100 flex justify-end">
-                <button onclick="closeModal('guideModal')" class="w-full sm:w-auto px-5 py-2.5 bg-lavender-600 hover:bg-lavender-700 text-white text-sm font-semibold rounded-xl transition-colors cursor-pointer">
+            <!-- Modal Footer Navigation -->
+            <div id="formNavFooter" class="bg-white px-5 py-3.5 border-t border-cream-200 flex items-center justify-between gap-3 shrink-0">
+                <button type="button" id="prevStepBtn" onclick="changeStep(-1)" class="hidden px-4 py-2.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-navy-800 text-xs font-semibold transition-colors cursor-pointer">
+                    &larr; Sebelumnya
+                </button>
+                <div class="flex-1"></div>
+                <button type="button" id="nextStepBtn" onclick="changeStep(1)" class="px-5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-bold transition-colors cursor-pointer">
+                    Lanjutkan &rarr;
+                </button>
+                <button type="submit" form="integratedReportForm" id="submitReportBtn" class="hidden px-5 py-2.5 rounded-xl bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-bold shadow-sm transition-colors cursor-pointer">
+                    Kirim Pengaduan Aman
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 2: CEK STATUS TIKET PELAPOR
+    ====================================================================== -->
+    <div id="trackModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-900/60 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-cream-200 animate-modal">
+            <div class="flex items-center justify-between border-b border-cream-100 pb-3 mb-4">
+                <h3 class="font-display text-base sm:text-lg font-bold text-navy-900 flex items-center gap-2">
+                    <i data-lucide="search" class="w-5 h-5 text-sage-600"></i>
+                    Cek Status Pengawalan
+                </h3>
+                <button onclick="closeModal('trackModal')" class="p-1.5 rounded-full text-slate-400 hover:bg-cream-100 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3">
+                <p class="text-xs text-slate-600">Masukkan Nomor Tiket pengaduan Anda (contoh: <code class="bg-cream-100 px-1.5 py-0.5 rounded font-semibold">RA-2026-101</code>) untuk melihat perkembangan tindak lanjut tim.</p>
+                <div class="flex gap-2">
+                    <input type="text" id="ticketSearchInput" placeholder="Masukkan Nomor Tiket..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-xs sm:text-sm uppercase focus:outline-none focus:border-sage-600">
+                    <button onclick="searchTicketStatus()" class="px-4 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-bold cursor-pointer">
+                        Cek
+                    </button>
+                </div>
+
+                <div id="ticketResultBox" class="hidden mt-3 p-4 rounded-2xl bg-cream-50 border border-cream-200 space-y-2 text-xs">
+                    <!-- Hasil pencarian tiket dirender oleh JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 3: PANDUAN PERSIAPAN MELAPOR
+    ====================================================================== -->
+    <div id="guideModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-900/60 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl max-w-md w-full max-h-[85vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-cream-200 animate-modal">
+            <div class="flex items-center justify-between border-b border-cream-100 pb-3.5 mb-4">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-full bg-sage-100 text-sage-700 flex items-center justify-center">
+                        <i data-lucide="book-open" class="w-4 h-4"></i>
+                    </div>
+                    <h3 class="font-display text-base font-bold text-navy-900">Persiapan Sebelum Melapor</h3>
+                </div>
+                <button onclick="closeModal('guideModal')" class="p-1.5 rounded-full text-slate-400 hover:bg-cream-100 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3.5 text-xs text-slate-600 leading-relaxed">
+                <p class="bg-sage-50 text-sage-800 p-3 rounded-xl border border-sage-200 font-medium">
+                    Tarik napas perlahan. Anda tidak harus menyiapkan semuanya sekaligus untuk mulai meminta pendampingan.
+                </p>
+                <div class="flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-full bg-sage-600 text-white font-bold text-xs flex items-center justify-center shrink-0">1</span>
+                    <div>
+                        <h4 class="font-bold text-navy-900">Utamakan Keselamatan Diri</h4>
+                        <p class="mt-0.5">Pastikan Anda berada di ruang yang aman dan perangkat Anda tidak sedang dipantau pelaku.</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-full bg-sage-600 text-white font-bold text-xs flex items-center justify-center shrink-0">2</span>
+                    <div>
+                        <h4 class="font-bold text-navy-900">Amankan Bukti Awal</h4>
+                        <p class="mt-0.5">Simpan tangkapan layar (*screenshot*) pesan, rekaman, atau foto luka di tempat tersembunyi/cloud aman. Jangan hapus riwayat percakapan dengan pelaku.</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-full bg-sage-600 text-white font-bold text-xs flex items-center justify-center shrink-0">3</span>
+                    <div>
+                        <h4 class="font-bold text-navy-900">Catat Poin Penting</h4>
+                        <p class="mt-0.5">Catat perkiraan tanggal, lokasi kejadian, dan bentuk dukungan yang paling Anda butuhkan saat ini (psikolog atau hukum).</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5 pt-3 border-t border-cream-100 flex justify-end">
+                <button onclick="closeModal('guideModal')" class="w-full sm:w-auto px-5 py-2.5 bg-sage-600 hover:bg-sage-700 text-white text-xs font-bold rounded-xl cursor-pointer">
                     Saya Mengerti
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Toast Notification Container -->
+    <!-- =====================================================================
+         MODAL 4: DASHBOARD TIM & TINDAK LANJUT (TRIASE PENGAWALAN + EKSPOR CSV)
+    ====================================================================== -->
+    <div id="dashboardModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-navy-900/70 backdrop-blur-xs overflow-y-auto">
+        <div class="bg-cream-50 rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-cream-200 animate-modal overflow-hidden">
+            
+            <!-- Header Dashboard -->
+            <div class="bg-white px-5 py-4 border-b border-cream-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded-md bg-sage-100 text-sage-800 text-[10px] font-bold uppercase">Panel Internal Tim</span>
+                        <span class="text-[11px] text-slate-500">Mode Simulasi & Evaluasi</span>
+                    </div>
+                    <h3 class="font-display text-lg font-bold text-navy-900 mt-0.5">
+                        Dashboard Triase & Pengawalan Kasus
+                    </h3>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="exportToCSV()" class="inline-flex items-center gap-1.5 bg-sage-600 hover:bg-sage-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-2xs transition-colors cursor-pointer">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Ekspor CSV / Excel</span>
+                    </button>
+                    <button onclick="closeModal('dashboardModal')" class="p-2 rounded-full text-slate-400 hover:text-navy-900 hover:bg-cream-100 cursor-pointer">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- PIN Gate (Untuk Keamanan & Simulasi Presentasi) -->
+            <div id="dashboardPinGate" class="p-8 text-center space-y-4 my-auto">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-sage-100 text-sage-700 flex items-center justify-center">
+                    <i data-lucide="key-round" class="w-7 h-7"></i>
+                </div>
+                <div>
+                    <h4 class="font-display text-base font-bold text-navy-900">Verifikasi Akses Tim Pendamping</h4>
+                    <p class="text-xs text-slate-600 mt-1">Masukkan PIN akses tim untuk membuka data pengaduan masuk.<br>(PIN Demo Presentasi: <strong class="text-sage-700">1234</strong>)</p>
+                </div>
+                <div class="max-w-xs mx-auto flex gap-2">
+                    <input type="password" id="dashboardPinInput" maxlength="6" placeholder="PIN (1234)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-cream-200 text-center text-sm font-bold tracking-widest focus:outline-none focus:border-sage-600" onkeyup="if(event.key==='Enter') verifyDashboardPin()">
+                    <button onclick="verifyDashboardPin()" class="px-4 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-bold cursor-pointer">
+                        Masuk
+                    </button>
+                </div>
+            </div>
+
+            <!-- Konten Utama Dashboard (Setelah PIN Benar) -->
+            <div id="dashboardContent" class="hidden flex-1 overflow-y-auto p-5 space-y-5">
+                
+                <!-- Ringkasan Statistik -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="dashboardStats">
+                    <!-- Diisi dinamis oleh JS -->
+                </div>
+
+                <!-- Daftar Pengaduan Masuk -->
+                <div class="bg-white rounded-2xl border border-cream-200 overflow-hidden">
+                    <div class="px-4 py-3 bg-cream-100/60 border-b border-cream-200 flex items-center justify-between">
+                        <span class="font-display text-xs font-bold text-navy-900">Daftar Aduan Masuk & Status Pengawalan</span>
+                        <span class="text-[11px] text-slate-500">Ubah status pengawalan secara langsung</span>
+                    </div>
+                    <div id="reportsListContainer" class="divide-y divide-cream-200">
+                        <!-- Diisi dinamis oleh JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
     <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-3">
-        <div class="flex items-center gap-2 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-full shadow-lg">
+        <div class="flex items-center gap-2 bg-navy-900 text-white text-xs font-medium px-4 py-3 rounded-full shadow-xl">
             <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-            <span id="toastMessage">Nomor berhasil disalin!</span>
+            <span id="toastMessage">Berhasil disalin!</span>
         </div>
     </div>
 
     <script>
-        // Inisialisasi ikon Lucide
+        // Inisialisasi Lucide Icons
         lucide.createIcons();
 
-        // Fungsi Keluar Cepat (Quick Exit)
-        // Menggunakan window.location.replace agar halaman ini tidak tersimpan di tombol 'Back' browser
+        // =====================================================================
+        // 1. KEAMANAN: QUICK EXIT (KELUAR CEPAT) & SHORTCUT ESC
+        // =====================================================================
         function quickExit() {
-            window.location.replace("https://www.google.com/search?q=prakiraan+cuaca+hari+ini");
+            window.location.replace("https://www.google.com");
         }
 
-        // Shortcut Keyboard 'Escape' untuk keluar cepat
         document.addEventListener('keydown', function(event) {
             if (event.key === 'Escape') {
-                const modal = document.getElementById('guideModal');
-                if (!modal.classList.contains('hidden')) {
-                    closeModal('guideModal');
+                const openModals = ['reportModal', 'trackModal', 'guideModal', 'dashboardModal']
+                    .filter(id => !document.getElementById(id).classList.contains('hidden'));
+                
+                if (openModals.length > 0) {
+                    openModals.forEach(id => closeModal(id));
                 } else {
                     quickExit();
                 }
             }
         });
 
-        // Fungsi Salin Teks ke Clipboard (Kompatibel dengan iframe & mobile)
+        // =====================================================================
+        // 2. DATA STORAGE & SAMPLE DATA (UNTUK DEMO PRESENTASI KE DOSEN)
+        // =====================================================================
+        const STORAGE_KEY = 'ruang_aman_reports_v1';
+
+        const initialSampleReports = [
+            {
+                id: 'RA-2026-101',
+                date: '08/12/2026, 14:20',
+                name: 'S.A. (Inisial)',
+                role: 'Korban Langsung',
+                contact: '0812-3456-XXXX',
+                safeTime: 'Siang - Sore (12.00 - 17.00)',
+                commPref: 'Chat WhatsApp saja',
+                category: 'Kekerasan Seksual',
+                safetyStatus: 'Aman (Jauh dari pelaku)',
+                supports: ['Pendampingan Psikolog / Pemulihan Mental', 'Konsultasi & Pendampingan Hukum (LBH/Advokat)'],
+                city: 'Surabaya',
+                summary: 'Membutuhkan konsultasi awal dengan psikolog dan arahan langkah hukum yang aman tanpa diketahui keluarga pelaku.',
+                status: 'Pendampingan Psikolog',
+                referralTarget: 'Psikolog Mitra & LBH APIK'
+            },
+            {
+                id: 'RA-2026-102',
+                date: '09/12/2026, 09:45',
+                name: 'Ibu Ratna',
+                role: 'Keluarga/Pendamping',
+                contact: '0857-9988-XXXX',
+                safeTime: 'Pagi hari (08.00 - 12.00)',
+                commPref: 'Telepon WhatsApp / Seluler',
+                category: 'Kekerasan terhadap Anak',
+                safetyStatus: 'Aman (Jauh dari pelaku)',
+                supports: ['Penerusan Terkawal ke Instansi Resmi (SAPA 129/Kepolisian/P2TP2A)', 'Pendampingan Psikolog / Pemulihan Mental'],
+                city: 'Sidoarjo',
+                summary: 'Keponakan mengalami perundungan dan kekerasan fisik di lingkungan sekolah, butuh pendampingan pelaporan ke P2TP2A / KPAI.',
+                status: 'Diteruskan ke Pihak Terkait',
+                referralTarget: 'SAPA 129 & UPTD PPA'
+            }
+        ];
+
+        function getReports() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(initialSampleReports));
+                return initialSampleReports;
+            }
+            return JSON.parse(raw);
+        }
+
+        function saveReports(reports) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
+        }
+
+        // =====================================================================
+        // 3. MANAJEMEN MODAL & STEPPER FORMULIR PENGADUAN
+        // =====================================================================
+        let currentStep = 1;
+        const totalSteps = 4;
+        const stepTitles = [
+            "Bagian 1 dari 4: Persetujuan & Keamanan",
+            "Bagian 2 dari 4: Identitas & Kontak Aman",
+            "Bagian 3 dari 4: Pemetaan Kebutuhan (Triase)",
+            "Bagian 4 dari 4: Ringkasan Singkat (Opsional)"
+        ];
+
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Tutup modal saat klik area luar
+        ['reportModal', 'trackModal', 'guideModal', 'dashboardModal'].forEach(id => {
+            document.getElementById(id).addEventListener('click', function(e) {
+                if (e.target === this) closeModal(id);
+            });
+        });
+
+        function openReportForm() {
+            // Jika pengguna mengisi EXTERNAL_GFORM_URL di atas, bisa diarahkan ke sana; defaultnya membuka form terpadu
+            if (EXTERNAL_GFORM_URL && EXTERNAL_GFORM_URL.trim() !== "") {
+                window.open(EXTERNAL_GFORM_URL, '_blank', 'noopener,noreferrer');
+                return;
+            }
+            resetReportForm();
+            openModal('reportModal');
+        }
+
+        function resetReportForm() {
+            currentStep = 1;
+            document.getElementById('integratedReportForm').reset();
+            document.getElementById('integratedReportForm').classList.remove('hidden');
+            document.getElementById('formStepper').classList.remove('hidden');
+            document.getElementById('formNavFooter').classList.remove('hidden');
+            document.getElementById('reportSuccessView').classList.add('hidden');
+            updateStepUI();
+        }
+
+        function updateStepUI() {
+            for (let i = 1; i <= totalSteps; i++) {
+                const el = document.getElementById(`step${i}`);
+                if (i === currentStep) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            }
+
+            document.getElementById('stepLabel').textContent = stepTitles[currentStep - 1];
+            const percent = (currentStep / totalSteps) * 100;
+            document.getElementById('stepPercent').textContent = `${percent}%`;
+            document.getElementById('stepBar').style.width = `${percent}%`;
+
+            const prevBtn = document.getElementById('prevStepBtn');
+            const nextBtn = document.getElementById('nextStepBtn');
+            const submitBtn = document.getElementById('submitReportBtn');
+
+            prevBtn.classList.toggle('hidden', currentStep === 1);
+            nextBtn.classList.toggle('hidden', currentStep === totalSteps);
+            submitBtn.classList.toggle('hidden', currentStep !== totalSteps);
+        }
+
+        function changeStep(direction) {
+            // Validasi ringan sebelum lanjut
+            if (direction === 1) {
+                if (currentStep === 1 && !document.getElementById('consentCheck').checked) {
+                    showToast('Silakan centang persetujuan kerahasiaan terlebih dahulu');
+                    return;
+                }
+                if (currentStep === 2) {
+                    const name = document.getElementById('reporterName').value.trim();
+                    const contact = document.getElementById('safeContact').value.trim();
+                    if (!name || !contact) {
+                        showToast('Mohon isi nama/inisial dan kontak aman Anda');
+                        return;
+                    }
+                }
+            }
+
+            currentStep = Math.min(Math.max(1, currentStep + direction), totalSteps);
+            updateStepUI();
+        }
+
+        function submitReportForm(event) {
+            event.preventDefault();
+            const city = document.getElementById('cityLocation').value.trim();
+            if (!city) {
+                showToast('Mohon isi domisili (Kota/Kabupaten) Anda');
+                return;
+            }
+
+            const supports = Array.from(document.querySelectorAll('input[name="supportNeeded"]:checked'))
+                .map(cb => cb.value);
+
+            const reports = getReports();
+            const nextNumber = 101 + reports.length;
+            const ticketId = `RA-2026-${nextNumber}`;
+
+            const now = new Date();
+            const formattedDate = now.toLocaleDateString('id-ID', {
+                day: '2-digit', month: '2-digit', year: 'numeric'
+            }) + ', ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+            const newReport = {
+                id: ticketId,
+                date: formattedDate,
+                name: document.getElementById('reporterName').value.trim(),
+                role: document.querySelector('input[name="reporterRole"]:checked').value,
+                contact: document.getElementById('safeContact').value.trim(),
+                safeTime: document.getElementById('safeTime').value,
+                commPref: document.getElementById('commPref').value,
+                category: document.getElementById('caseCategory').value,
+                safetyStatus: document.querySelector('input[name="safetyStatus"]:checked').value,
+                supports: supports.length > 0 ? supports : ['Asesmen Awal Tim'],
+                city: city,
+                summary: document.getElementById('briefSummary').value.trim() || '(Tidak ada ringkasan tambahan)',
+                status: 'Menunggu Triase',
+                referralTarget: 'Belum ditentukan'
+            };
+
+            reports.unshift(newReport);
+            saveReports(reports);
+
+            // Tampilkan layar sukses
+            document.getElementById('integratedReportForm').classList.add('hidden');
+            document.getElementById('formStepper').classList.add('hidden');
+            document.getElementById('formNavFooter').classList.add('hidden');
+            document.getElementById('generatedTicketId').textContent = ticketId;
+            document.getElementById('reportSuccessView').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function copyGeneratedTicket() {
+            const ticket = document.getElementById('generatedTicketId').textContent;
+            copyText(ticket, 'Nomor Tiket');
+        }
+
+        function switchToDashboardFromSuccess() {
+            closeModal('reportModal');
+            openDashboardAccess();
+        }
+
+        // =====================================================================
+        // 4. CEK STATUS TIKET PELAPOR
+        // =====================================================================
+        function searchTicketStatus() {
+            const query = document.getElementById('ticketSearchInput').value.trim().toUpperCase();
+            const resultBox = document.getElementById('ticketResultBox');
+            
+            if (!query) {
+                showToast('Masukkan nomor tiket terlebih dahulu');
+                return;
+            }
+
+            const reports = getReports();
+            const found = reports.find(r => r.id.toUpperCase() === query);
+
+            resultBox.classList.remove('hidden');
+            if (!found) {
+                resultBox.innerHTML = `
+                    <div class="text-terracotta-700 font-semibold">Nomor tiket "${query}" tidak ditemukan.</div>
+                    <p class="text-slate-600 mt-1">Pastikan penulisan kode tiket sudah benar (contoh: RA-2026-101).</p>
+                `;
+                return;
+            }
+
+            const badgeColor = getStatusBadgeClass(found.status);
+            resultBox.innerHTML = `
+                <div class="flex items-center justify-between border-b border-cream-200 pb-2">
+                    <span class="font-display font-bold text-navy-900">${found.id}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeColor}">${found.status}</span>
+                </div>
+                <div class="space-y-1 text-slate-700 pt-1">
+                    <p><strong>Kategori:</strong> ${found.category}</p>
+                    <p><strong>Kebutuhan Kawal:</strong> ${found.supports.join(', ')}</p>
+                    <p><strong>Rujukan / Mitra:</strong> ${found.referralTarget}</p>
+                    <p class="text-[11px] text-slate-500 pt-1">Tanggal Masuk: ${found.date}</p>
+                </div>
+            `;
+        }
+
+        // =====================================================================
+        // 5. DASHBOARD TRIASE TIM & EKSPOR CSV
+        // =====================================================================
+        let isDashboardUnlocked = false;
+
+        function openDashboardAccess() {
+            openModal('dashboardModal');
+            if (isDashboardUnlocked) {
+                document.getElementById('dashboardPinGate').classList.add('hidden');
+                document.getElementById('dashboardContent').classList.remove('hidden');
+                renderDashboard();
+            } else {
+                document.getElementById('dashboardPinGate').classList.remove('hidden');
+                document.getElementById('dashboardContent').classList.add('hidden');
+                document.getElementById('dashboardPinInput').value = '';
+            }
+        }
+
+        function verifyDashboardPin() {
+            const pin = document.getElementById('dashboardPinInput').value.trim();
+            if (pin === '1234') {
+                isDashboardUnlocked = true;
+                document.getElementById('dashboardPinGate').classList.add('hidden');
+                document.getElementById('dashboardContent').classList.remove('hidden');
+                renderDashboard();
+                showToast('Akses Dashboard Tim dibuka');
+            } else {
+                showToast('PIN salah. Gunakan PIN demo: 1234');
+            }
+        }
+
+        function getStatusBadgeClass(status) {
+            switch (status) {
+                case 'Menunggu Triase': return 'bg-amber-100 text-amber-800';
+                case 'Pendampingan Psikolog': return 'bg-sage-100 text-sage-800';
+                case 'Pengawalan Hukum': return 'bg-indigo-100 text-indigo-800';
+                case 'Diteruskan ke Pihak Terkait': return 'bg-emerald-100 text-emerald-800';
+                default: return 'bg-slate-100 text-slate-800';
+            }
+        }
+
+        function renderDashboard() {
+            const reports = getReports();
+            
+            // Render Statistik
+            const total = reports.length;
+            const waiting = reports.filter(r => r.status === 'Menunggu Triase').length;
+            const activeSupport = reports.filter(r => r.status === 'Pendampingan Psikolog' || r.status === 'Pengawalan Hukum').length;
+            const referred = reports.filter(r => r.status === 'Diteruskan ke Pihak Terkait').length;
+
+            document.getElementById('dashboardStats').innerHTML = `
+                <div class="bg-white p-3.5 rounded-2xl border border-cream-200">
+                    <span class="text-[11px] text-slate-500 font-medium">Total Aduan</span>
+                    <div class="font-display text-xl font-extrabold text-navy-900 mt-0.5">${total}</div>
+                </div>
+                <div class="bg-white p-3.5 rounded-2xl border border-cream-200">
+                    <span class="text-[11px] text-amber-700 font-medium">Menunggu Triase</span>
+                    <div class="font-display text-xl font-extrabold text-amber-700 mt-0.5">${waiting}</div>
+                </div>
+                <div class="bg-white p-3.5 rounded-2xl border border-cream-200">
+                    <span class="text-[11px] text-sage-700 font-medium">Dikawal Tim</span>
+                    <div class="font-display text-xl font-extrabold text-sage-700 mt-0.5">${activeSupport}</div>
+                </div>
+                <div class="bg-white p-3.5 rounded-2xl border border-cream-200">
+                    <span class="text-[11px] text-emerald-700 font-medium">Diteruskan Resmi</span>
+                    <div class="font-display text-xl font-extrabold text-emerald-700 mt-0.5">${referred}</div>
+                </div>
+            `;
+
+            // Render Daftar Laporan
+            const container = document.getElementById('reportsListContainer');
+            if (reports.length === 0) {
+                container.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">Belum ada data pengaduan masuk.</div>`;
+                return;
+            }
+
+            container.innerHTML = reports.map((rep, index) => `
+                <div class="p-4 space-y-2.5 hover:bg-cream-50/60 transition-colors">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="font-display font-bold text-xs text-sage-800 bg-sage-100 px-2.5 py-0.5 rounded-md">${rep.id}</span>
+                            <span class="font-bold text-sm text-navy-900">${rep.name}</span>
+                            <span class="text-[11px] text-slate-500">(${rep.role} &bull; ${rep.city})</span>
+                        </div>
+                        <span class="text-[11px] text-slate-400">${rep.date}</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600 bg-cream-50 p-3 rounded-xl border border-cream-200/70">
+                        <div>
+                            <p><strong>Kategori:</strong> ${rep.category}</p>
+                            <p><strong>Kontak Aman:</strong> ${rep.contact} (${rep.commPref})</p>
+                            <p><strong>Waktu Aman:</strong> ${rep.safeTime}</p>
+                        </div>
+                        <div>
+                            <p><strong>Keamanan:</strong> <span class="${rep.safetyStatus.includes('segera') ? 'text-terracotta-700 font-bold' : ''}">${rep.safetyStatus}</span></p>
+                            <p><strong>Kebutuhan:</strong> ${rep.supports.join('; ')}</p>
+                        </div>
+                    </div>
+
+                    <p class="text-xs text-slate-600 italic">"${rep.summary}"</p>
+
+                    <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <label class="text-[11px] font-bold text-navy-800">Status Kawal:</label>
+                            <select onchange="updateReportStatus(${index}, this.value)" class="px-2.5 py-1.5 rounded-lg border border-cream-200 bg-white text-xs font-semibold text-navy-900 focus:outline-none focus:border-sage-600">
+                                <option value="Menunggu Triase" ${rep.status === 'Menunggu Triase' ? 'selected' : ''}>Menunggu Triase</option>
+                                <option value="Pendampingan Psikolog" ${rep.status === 'Pendampingan Psikolog' ? 'selected' : ''}>Pendampingan Psikolog</option>
+                                <option value="Pengawalan Hukum" ${rep.status === 'Pengawalan Hukum' ? 'selected' : ''}>Pengawalan Hukum</option>
+                                <option value="Diteruskan ke Pihak Terkait" ${rep.status === 'Diteruskan ke Pihak Terkait' ? 'selected' : ''}>Diteruskan ke Pihak Terkait</option>
+                            </select>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <input type="text" value="${rep.referralTarget}" onchange="updateReferralTarget(${index}, this.value)" placeholder="Tujuan rujukan (mis: SAPA 129)" class="px-2.5 py-1.5 rounded-lg border border-cream-200 bg-white text-xs w-44 focus:outline-none focus:border-sage-600" title="Isi instansi/mitra tujuan penerusan">
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateReportStatus(index, newStatus) {
+            const reports = getReports();
+            reports[index].status = newStatus;
+            saveReports(reports);
+            renderDashboard();
+            showToast(`Status tiket ${reports[index].id} diperbarui`);
+        }
+
+        function updateReferralTarget(index, target) {
+            const reports = getReports();
+            reports[index].referralTarget = target.trim() || 'Belum ditentukan';
+            saveReports(reports);
+            showToast('Tujuan rujukan disimpan');
+        }
+
+        function exportToCSV() {
+            const reports = getReports();
+            if (reports.length === 0) {
+                showToast('Tidak ada data untuk diekspor');
+                return;
+            }
+
+            const headers = [
+                'Nomor Tiket', 'Waktu Lapor', 'Nama/Inisial', 'Status Pelapor',
+                'Kontak Aman', 'Preferensi Komunikasi', 'Waktu Aman', 'Kategori Kasus',
+                'Kondisi Keamanan', 'Kebutuhan Pengawalan', 'Domisili', 'Ringkasan',
+                'Status Pengawalan Tim', 'Instansi/Mitra Rujukan'
+            ];
+
+            const rows = reports.map(r => [
+                r.id, r.date, r.name, r.role, r.contact, r.commPref, r.safeTime,
+                r.category, r.safetyStatus, r.supports.join(' | '), r.city,
+                r.summary.replace(/"/g, '""'), r.status, r.referralTarget
+            ].map(val => `"${val}"`).join(','));
+
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `Rekap_Pengaduan_Ruang_Aman_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('File CSV/Excel berhasil diunduh');
+        }
+
+        // =====================================================================
+        // 6. UTILITAS SALIN TEKS & NOTIFIKASI TOAST
+        // =====================================================================
         let toastTimeout;
         function copyText(text, label) {
             const textarea = document.createElement('textarea');
@@ -393,23 +1283,19 @@
             textarea.style.opacity = '0';
             document.body.appendChild(textarea);
             textarea.select();
-            
             try {
                 document.execCommand('copy');
                 showToast(`${label} (${text}) disalin`);
             } catch (err) {
-                showToast('Gagal menyalin nomor');
+                showToast('Gagal menyalin teks');
             } finally {
                 document.body.removeChild(textarea);
             }
         }
 
-        // Fungsi Menampilkan Notifikasi Toast
         function showToast(message) {
             const toast = document.getElementById('toast');
-            const toastMessage = document.getElementById('toastMessage');
-            
-            toastMessage.textContent = message;
+            document.getElementById('toastMessage').textContent = message;
             toast.classList.remove('opacity-0', 'translate-y-3');
             toast.classList.add('opacity-100', 'translate-y-0');
 
@@ -419,26 +1305,6 @@
                 toast.classList.add('opacity-0', 'translate-y-3');
             }, 3000);
         }
-
-        // Fungsi Buka & Tutup Modal Panduan
-        function openModal(modalId) {
-            const modal = document.getElementById(modalId);
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeModal(modalId) {
-            const modal = document.getElementById(modalId);
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        // Tutup modal jika mengklik area luar kotak modal
-        document.getElementById('guideModal').addEventListener('click', function(e) {
-            if (e.target === this) {
-                closeModal('guideModal');
-            }
-        });
     </script>
 </body>
 </html>
